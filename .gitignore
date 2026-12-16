@@ -1,0 +1,11 @@
+.env
+__pycache__/
+*.pyc
+.venv/
+dbt/target/
+dbt/logs/
+dbt/dbt_packages/
+/logs/
+airflow/logs/
+*.log.full
+.DS_Store

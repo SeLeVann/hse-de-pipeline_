@@ -1,0 +1,86 @@
+
+## 1. Размеры слоёв и уникальность ключа ODS
+
+object                  | rows | distinct_key
+------------------------+------+-------------
+stg.transactions_raw    | 1988 |             
+stg.clients_raw         | 240  |             
+ods.ods_transactions    | 1809 | 1809        
+ods.clients_scd2        | 240  | 240         
+ods.ods_clients_current | 210  | 210         
+
+## 2. STG накапливает пакеты, ODS — только успешно обработанные
+
+batch_id   | stg_rows | ods_rows_from_batch | processed
+-----------+----------+---------------------+----------
+2026-12-01 | 598      | 481                 | True     
+2026-12-02 | 723      | 670                 | True     
+2026-12-03 | 663      | 658                 | True     
+2026-12-04 | 4        | 0                   | False    
+
+## 3. Инкремент: операция из пакета 1 обновлена статусом из следующего пакета
+
+txn_id   | stg_batch  | stg_status | stg_updated_at      | ods_status | ods_updated_at      | source_batch_id
+---------+------------+------------+---------------------+------------+---------------------+----------------
+T0000110 | 2026-12-01 | authorized | 2026-12-01 08:52:07 | reversed   | 2026-12-02 14:30:17 | 2026-12-02     
+T0000110 | 2026-12-02 | reversed   | 2026-12-02 14:30:17 | reversed   | 2026-12-02 14:30:17 | 2026-12-02     
+T0000111 | 2026-12-01 | authorized | 2026-12-01 16:25:47 | reversed   | 2026-12-02 21:14:14 | 2026-12-02     
+T0000111 | 2026-12-02 | reversed   | 2026-12-02 21:14:14 | reversed   | 2026-12-02 21:14:14 | 2026-12-02     
+
+## 4. Опоздавшие записи: операция впервые пришла позже дня события
+
+first_batch_id | late_arrivals | txns
+---------------+---------------+-----
+2026-12-01     | 0             | 593 
+2026-12-02     | 10            | 638 
+2026-12-03     | 10            | 578 
+
+## 5. Точные дубли в STG схлопнуты в ODS
+
+batch_id   | stg_rows | distinct_versions
+-----------+----------+------------------
+2026-12-01 | 598      | 593              
+2026-12-02 | 723      | 718              
+2026-12-03 | 663      | 658              
+
+## 6. SCD2: история клиента с изменениями
+
+client_id | segment  | city        | tariff | status | updated_at          | dbt_valid_from      | dbt_valid_to        | is_current
+----------+----------+-------------+--------+--------+---------------------+---------------------+---------------------+-----------
+C00015    | mass     | Guadalajara | plus   | active | 2026-12-01 00:00:00 | 2026-12-01 00:00:00 | 2026-12-02 21:19:48 | False     
+C00015    | premium  | Guadalajara | plus   | active | 2026-12-02 21:19:48 | 2026-12-02 21:19:48 |                     | True      
+C00026    | business | Querétaro   | plus   | active | 2026-12-01 00:00:00 | 2026-12-01 00:00:00 | 2026-12-02 16:59:57 | False     
+C00026    | premium  | Querétaro   | plus   | active | 2026-12-02 16:59:57 | 2026-12-02 16:59:57 |                     | True      
+
+## 7. SCD2: распределение числа версий на клиента
+
+versions | clients
+---------+--------
+1        | 183    
+2        | 24     
+3        | 3      
+
+## 8. Проверки качества: последний результат по каждому пакету
+
+batch_id   | check_name             | severity | violations
+-----------+------------------------+----------+-----------
+2026-12-01 | txn_exact_duplicates   | warning  | 5         
+2026-12-02 | txn_exact_duplicates   | warning  | 5         
+2026-12-03 | txn_exact_duplicates   | warning  | 5         
+2026-12-04 | txn_amount_numeric     | critical | 1         
+2026-12-04 | txn_amount_positive    | critical | 1         
+2026-12-04 | txn_client_id_not_null | critical | 1         
+2026-12-04 | txn_client_known       | critical | 1         
+2026-12-04 | txn_currency_mxn       | critical | 1         
+2026-12-04 | txn_status_allowed     | critical | 1         
+
+## 9. Журнал загрузок (хранение прогресса), последние записи ODS по пакетам
+
+batch_id   | table_name           | row_count | run_id                           
+-----------+----------------------+-----------+----------------------------------
+2026-12-01 | ods.clients_scd2     | 200       | manual__2026-12-01T00:00:00+00:00
+2026-12-01 | ods.ods_transactions | 593       | manual__2026-12-01T00:00:00+00:00
+2026-12-02 | ods.clients_scd2     | 220       | manual__2026-12-02T00:00:00+00:00
+2026-12-02 | ods.ods_transactions | 1231      | manual__2026-12-02T00:00:00+00:00
+2026-12-03 | ods.clients_scd2     | 240       | manual__2026-12-03T00:00:00+00:00
+2026-12-03 | ods.ods_transactions | 1809      | manual__2026-12-03T00:00:00+00:00

@@ -1,0 +1,151 @@
+INFO - Filling up the DagBag from <project>/dags
+INFO - dagrun id: bank_pipeline
+INFO - created dagrun <DagRun bank_pipeline @ 2026-12-01 00:00:00+00:00: manual__2026-12-01T00:00:00+00:00, state:running, queued_at: None. externally triggered: False>
+INFO - [DAG TEST] starting task_id=ensure_schema map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.ensure_schema manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='ensure_schema' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - ::endgroup::
+INFO - Tmp dir root location: /var/folders/1z/grjg2q1j50lck1vbq9qd32k80000gq/T
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/python" "<project>/scripts/ensure_schema.py"']
+INFO - Output:
+INFO - schema ok: 001_schema.sql
+INFO - Command exited with return code 0
+INFO - ::group::Post task execution logs
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=ensure_schema, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011931
+INFO - [DAG TEST] end task task_id=ensure_schema map_index=-1
+INFO - [DAG TEST] starting task_id=load_stg_clients map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.load_stg_clients manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='load_stg_clients' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/python" "<project>/scripts/load_stg.py" clients "$BATCH_ID" --run-id "$RUN_ID"']
+INFO - stg.clients_raw: batch 2026-12-01: удалено прежних строк 0, загружено 200
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=load_stg_clients, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011931
+INFO - [DAG TEST] end task task_id=load_stg_clients map_index=-1
+INFO - [DAG TEST] starting task_id=load_stg_transactions map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.load_stg_transactions manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='load_stg_transactions' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/python" "<project>/scripts/load_stg.py" transactions "$BATCH_ID" --run-id "$RUN_ID"']
+INFO - stg.transactions_raw: batch 2026-12-01: удалено прежних строк 0, загружено 598
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=load_stg_transactions, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011931
+INFO - [DAG TEST] end task task_id=load_stg_transactions map_index=-1
+INFO - [DAG TEST] starting task_id=dq_stg map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.dq_stg manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='dq_stg' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/python" "<project>/scripts/dq_stg.py" "$BATCH_ID" --run-id "$RUN_ID"']
+INFO - [OK  ] txn_id_not_null            critical violations=0
+INFO - [OK  ] txn_client_id_not_null     critical violations=0
+INFO - [OK  ] txn_amount_numeric         critical violations=0
+INFO - [OK  ] txn_amount_positive        critical violations=0
+INFO - [OK  ] txn_status_allowed         critical violations=0
+INFO - [OK  ] txn_currency_mxn           critical violations=0
+INFO - [OK  ] txn_timestamps_parseable   critical violations=0
+INFO - [OK  ] txn_client_known           critical violations=0
+INFO - [OK  ] clients_id_not_null        critical violations=0
+INFO - [OK  ] clients_segment_allowed    critical violations=0
+INFO - [WARN] txn_exact_duplicates       warning  violations=5
+INFO - DQ пакета 2026-12-01: все критические проверки пройдены
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=dq_stg, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011931
+INFO - [DAG TEST] end task task_id=dq_stg map_index=-1
+INFO - [DAG TEST] starting task_id=dbt_snapshot_clients map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.dbt_snapshot_clients manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='dbt_snapshot_clients' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/dbt" snapshot --project-dir "<project>/dbt" --profiles-dir "<project>/dbt" --vars "{batch_id: \'$BATCH_ID\'}"']
+INFO - 01:19:33  Running with dbt=1.9.8
+INFO - 01:19:33  Registered adapter: postgres=1.9.1
+INFO - 01:19:33  Unable to do partial parsing because config vars, config profile, or config target have changed
+INFO - 01:19:33  Found 2 models, 1 snapshot, 20 data tests, 3 sources, 436 macros
+INFO - 01:19:33
+INFO - 01:19:33  Concurrency: 2 threads (target='dev')
+INFO - 01:19:33  1 of 1 START snapshot ods.clients_scd2 ......................................... [RUN]
+INFO - 01:19:33  1 of 1 OK snapshotted ods.clients_scd2 ......................................... [SELECT 200 in 0.03s]
+INFO - 01:19:33  Finished running 1 snapshot in 0 hours 0 minutes and 0.15 seconds (0.15s).
+INFO - 01:19:33  Completed successfully
+INFO - 01:19:33  Done. PASS=1 WARN=0 ERROR=0 SKIP=0 TOTAL=1
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=dbt_snapshot_clients, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011933
+INFO - [DAG TEST] end task task_id=dbt_snapshot_clients map_index=-1
+INFO - [DAG TEST] starting task_id=dbt_run_ods map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.dbt_run_ods manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='dbt_run_ods' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/dbt" run --select ods --project-dir "<project>/dbt" --profiles-dir "<project>/dbt" --vars "{batch_id: \'$BATCH_ID\'}"']
+INFO - 01:19:35  Running with dbt=1.9.8
+INFO - 01:19:35  Registered adapter: postgres=1.9.1
+INFO - 01:19:35  Found 2 models, 1 snapshot, 20 data tests, 3 sources, 436 macros
+INFO - 01:19:35
+INFO - 01:19:35  Concurrency: 2 threads (target='dev')
+INFO - 01:19:35  1 of 2 START sql view model ods.ods_clients_current ............................ [RUN]
+INFO - 01:19:35  2 of 2 START sql incremental model ods.ods_transactions ........................ [RUN]
+INFO - 01:19:35  1 of 2 OK created sql view model ods.ods_clients_current ....................... [CREATE VIEW in 0.05s]
+INFO - 01:19:35  2 of 2 OK created sql incremental model ods.ods_transactions ................... [SELECT 593 in 0.05s]
+INFO - 01:19:35  Finished running 1 incremental model, 1 view model in 0 hours 0 minutes and 0.14 seconds (0.14s).
+INFO - 01:19:35  Completed successfully
+INFO - 01:19:35  Done. PASS=2 WARN=0 ERROR=0 SKIP=0 TOTAL=2
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=dbt_run_ods, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011935
+INFO - [DAG TEST] end task task_id=dbt_run_ods map_index=-1
+INFO - [DAG TEST] starting task_id=dbt_test map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.dbt_test manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='dbt_test' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/dbt" test --project-dir "<project>/dbt" --profiles-dir "<project>/dbt" --vars "{batch_id: \'$BATCH_ID\'}"']
+INFO - 01:19:36  Running with dbt=1.9.8
+INFO - 01:19:36  Registered adapter: postgres=1.9.1
+INFO - 01:19:36  Found 2 models, 1 snapshot, 20 data tests, 3 sources, 436 macros
+INFO - 01:19:36
+INFO - 01:19:36  Concurrency: 2 threads (target='dev')
+INFO - 01:19:36  1 of 20 START test accepted_values_ods_clients_current_segment__mass__premium__business  [RUN]
+INFO - 01:19:36  2 of 20 START test accepted_values_ods_transactions_currency__MXN .............. [RUN]
+INFO - 01:19:36  1 of 20 PASS accepted_values_ods_clients_current_segment__mass__premium__business  [PASS in 0.02s]
+INFO - 01:19:36  2 of 20 PASS accepted_values_ods_transactions_currency__MXN .................... [PASS in 0.02s]
+INFO - 01:19:36  3 of 20 START test accepted_values_ods_transactions_status__authorized__settled__reversed  [RUN]
+INFO - 01:19:36  4 of 20 START test assert_amount_positive ...................................... [RUN]
+INFO - 01:19:36  4 of 20 PASS assert_amount_positive ............................................ [PASS in 0.01s]
+INFO - 01:19:36  3 of 20 PASS accepted_values_ods_transactions_status__authorized__settled__reversed  [PASS in 0.01s]
+INFO - 01:19:36  5 of 20 START test assert_scd2_no_overlaps ..................................... [RUN]
+INFO - 01:19:36  6 of 20 START test assert_scd2_one_current_version ............................. [RUN]
+INFO - 01:19:36  5 of 20 PASS assert_scd2_no_overlaps ........................................... [PASS in 0.01s]
+INFO - 01:19:36  6 of 20 PASS assert_scd2_one_current_version ................................... [PASS in 0.01s]
+INFO - 01:19:36  7 of 20 START test not_null_clients_scd2_client_id ............................. [RUN]
+INFO - 01:19:36  8 of 20 START test not_null_clients_scd2_dbt_scd_id ............................ [RUN]
+INFO - 01:19:36  7 of 20 PASS not_null_clients_scd2_client_id ................................... [PASS in 0.01s]
+INFO - 01:19:36  9 of 20 START test not_null_ods_clients_current_client_id ...................... [RUN]
+INFO - 01:19:36  8 of 20 PASS not_null_clients_scd2_dbt_scd_id .................................. [PASS in 0.01s]
+INFO - 01:19:36  10 of 20 START test not_null_ods_transactions_amount_mxn ....................... [RUN]
+INFO - 01:19:36  9 of 20 PASS not_null_ods_clients_current_client_id ............................ [PASS in 0.01s]
+INFO - 01:19:36  10 of 20 PASS not_null_ods_transactions_amount_mxn ............................. [PASS in 0.01s]
+INFO - 01:19:36  11 of 20 START test not_null_ods_transactions_client_id ........................ [RUN]
+INFO - 01:19:36  12 of 20 START test not_null_ods_transactions_event_ts ......................... [RUN]
+INFO - 01:19:36  11 of 20 PASS not_null_ods_transactions_client_id .............................. [PASS in 0.01s]
+INFO - 01:19:36  12 of 20 PASS not_null_ods_transactions_event_ts ............................... [PASS in 0.01s]
+INFO - 01:19:36  13 of 20 START test not_null_ods_transactions_first_batch_id ................... [RUN]
+INFO - 01:19:36  14 of 20 START test not_null_ods_transactions_status ........................... [RUN]
+INFO - 01:19:36  13 of 20 PASS not_null_ods_transactions_first_batch_id ......................... [PASS in 0.01s]
+INFO - 01:19:36  14 of 20 PASS not_null_ods_transactions_status ................................. [PASS in 0.01s]
+INFO - 01:19:36  15 of 20 START test not_null_ods_transactions_txn_id ........................... [RUN]
+INFO - 01:19:36  16 of 20 START test not_null_ods_transactions_updated_at ....................... [RUN]
+INFO - 01:19:36  15 of 20 PASS not_null_ods_transactions_txn_id ................................. [PASS in 0.01s]
+INFO - 01:19:36  16 of 20 PASS not_null_ods_transactions_updated_at ............................. [PASS in 0.01s]
+INFO - 01:19:36  17 of 20 START test relationships_ods_transactions_client_id__client_id__ref_ods_clients_current_  [RUN]
+INFO - 01:19:36  18 of 20 START test unique_clients_scd2_dbt_scd_id ............................. [RUN]
+INFO - 01:19:36  17 of 20 PASS relationships_ods_transactions_client_id__client_id__ref_ods_clients_current_  [PASS in 0.01s]
+INFO - 01:19:36  18 of 20 PASS unique_clients_scd2_dbt_scd_id ................................... [PASS in 0.01s]
+INFO - 01:19:36  19 of 20 START test unique_ods_clients_current_client_id ....................... [RUN]
+INFO - 01:19:36  20 of 20 START test unique_ods_transactions_txn_id ............................. [RUN]
+INFO - 01:19:36  20 of 20 PASS unique_ods_transactions_txn_id ................................... [PASS in 0.01s]
+INFO - 01:19:36  19 of 20 PASS unique_ods_clients_current_client_id ............................. [PASS in 0.01s]
+INFO - 01:19:36  Finished running 20 data tests in 0 hours 0 minutes and 0.20 seconds (0.20s).
+INFO - 01:19:36  Completed successfully
+INFO - 01:19:36  Done. PASS=20 WARN=0 ERROR=0 SKIP=0 TOTAL=20
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=dbt_test, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011937
+INFO - [DAG TEST] end task task_id=dbt_test map_index=-1
+INFO - [DAG TEST] starting task_id=log_layer_counts map_index=-1
+INFO - [DAG TEST] running task <TaskInstance: bank_pipeline.log_layer_counts manual__2026-12-01T00:00:00+00:00 [scheduled]>
+INFO - Exporting env vars: AIRFLOW_CTX_DAG_OWNER='airflow' AIRFLOW_CTX_DAG_ID='bank_pipeline' AIRFLOW_CTX_TASK_ID='log_layer_counts' AIRFLOW_CTX_EXECUTION_DATE='2026-12-01T00:00:00+00:00' AIRFLOW_CTX_TRY_NUMBER='1' AIRFLOW_CTX_DAG_RUN_ID='manual__2026-12-01T00:00:00+00:00'
+INFO - Running command: ['/bin/bash', '-c', '"<venv>/dbt-venv/bin/python" "<project>/scripts/log_layer_counts.py" "$BATCH_ID" --run-id "$RUN_ID"']
+INFO - stg.transactions_raw                         598
+INFO - stg.clients_raw                              200
+INFO - ods.ods_transactions                         593
+INFO - ods.ods_transactions.distinct_txn_id         593
+INFO - ods.clients_scd2                             200
+INFO - ods.ods_clients_current                      200
+INFO - ods_transactions по статусам: {'authorized': 234, 'settled': 359}
+INFO - Marking task as SUCCESS. dag_id=bank_pipeline, task_id=log_layer_counts, run_id=manual__2026-12-01T00:00:00+00:00, execution_date=20261201T000000, start_date=, end_date=20261213T011937
+INFO - [DAG TEST] end task task_id=log_layer_counts map_index=-1
+INFO - Marking run <DagRun bank_pipeline @ 2026-12-01 00:00:00+00:00: manual__2026-12-01T00:00:00+00:00, state:running, queued_at: None. externally triggered: False> successful
+INFO - DagRun Finished: dag_id=bank_pipeline, execution_date=2026-12-01 00:00:00+00:00, run_id=manual__2026-12-01T00:00:00+00:00, run_start_date=2026-12-01 00:00:00+00:00, run_end_date=2026-12-13 01:19:37.174462+00:00, run_duration=1041577.174462, state=success, external_trigger=False, run_type=manual, data_interval_start=2026-11-30 00:00:00+00:00, data_interval_end=2026-12-01 00:00:00+00:00, dag_hash=None

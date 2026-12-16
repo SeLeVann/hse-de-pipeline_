@@ -1,0 +1,115 @@
+name: hse_de_hw2
+
+x-airflow: &airflow
+  build: .
+  image: hse-de-hw2-airflow-dbt:2.11.0
+  user: "${AIRFLOW_UID:-50000}:0"
+  environment: &env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:${AIRFLOW_DB_PASSWORD:?Create .env from .env.example}@airflow-db/airflow
+    AIRFLOW__CORE__LOAD_EXAMPLES: "false"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "false"
+    AIRFLOW__CORE__FERNET_KEY: ""
+    AIRFLOW__WEBSERVER__SECRET_KEY: ${AIRFLOW_WEBSERVER_SECRET}
+    AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    # Подключение к хранилищу — только через переменные окружения из .env
+    POSTGRES_HOST: dwh
+    POSTGRES_PORT: "5432"
+    POSTGRES_USER: ${POSTGRES_USER}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    POSTGRES_DB: ${POSTGRES_DB}
+    PIPELINE_HOME: /app
+    PIPELINE_PYTHON: /opt/dbt-venv/bin/python
+    DBT_BIN: /opt/dbt-venv/bin/dbt
+    DATA_DIR: /app/sample_data/batches
+    DBT_TARGET_PATH: /var/dbt/target
+    DBT_LOG_PATH: /var/dbt/logs
+  volumes:
+    - ./dags:/opt/airflow/dags:ro
+    - ./dbt:/app/dbt:ro
+    - ./scripts:/app/scripts:ro
+    - ./sql:/app/sql:ro
+    - ./sample_data:/app/sample_data:ro
+    - dbt_target:/var/dbt/target
+    - dbt_logs:/var/dbt/logs
+    - airflow_logs:/opt/airflow/logs
+
+x-ready: &ready
+  airflow-init:
+    condition: service_completed_successfully
+  dwh:
+    condition: service_healthy
+
+services:
+  # Хранилище: схемы stg / ods / meta (создаются init-скриптом и задачей ensure_schema)
+  dwh:
+    image: postgres:16
+    ports: ["127.0.0.1:${POSTGRES_HOST_PORT:-15432}:5432"]
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - dwh_data:/var/lib/postgresql/data
+      - ./sql/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow-db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: airflow
+      POSTGRES_PASSWORD: ${AIRFLOW_DB_PASSWORD}
+      POSTGRES_DB: airflow
+    volumes: [airflow_metadata:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U airflow -d airflow']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  airflow-init:
+    <<: *airflow
+    environment:
+      <<: *env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    command: [version]
+    depends_on:
+      airflow-db:
+        condition: service_healthy
+
+  airflow-webserver:
+    <<: *airflow
+    command: webserver
+    ports: ["127.0.0.1:${AIRFLOW_PORT:-18080}:8080"]
+    depends_on: *ready
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8080/health]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 25
+
+  airflow-scheduler:
+    <<: *airflow
+    command: scheduler
+    depends_on: *ready
+    healthcheck:
+      test: [CMD, curl, --fail, http://localhost:8974/health]
+      interval: 10s
+      timeout: 5s
+      start_period: 60s
+      retries: 25
+
+volumes:
+  dwh_data:
+  airflow_metadata:
+  airflow_logs:
+  dbt_target:
+  dbt_logs:

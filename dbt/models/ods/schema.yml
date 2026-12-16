@@ -1,0 +1,55 @@
+version: 2
+
+models:
+  - name: ods_transactions
+    description: >
+      ODS карточных операций. Гранулярность — одна строка на операцию (txn_id)
+      в последнем известном состоянии. Обновление — инкремент по пакетам
+      (delete+insert по txn_id).
+    columns:
+      - name: txn_id
+        description: Идентификатор операции (бизнес-ключ).
+        data_tests: [unique, not_null]
+      - name: client_id
+        description: Клиент, совершивший операцию.
+        data_tests:
+          - not_null
+          - relationships:
+              to: ref('ods_clients_current')
+              field: client_id
+      - name: amount_mxn
+        description: Сумма операции, MXN, > 0.
+        data_tests: [not_null]
+      - name: currency
+        data_tests:
+          - accepted_values:
+              values: ['MXN']
+      - name: status
+        description: authorized → settled | reversed.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['authorized', 'settled', 'reversed']
+      - name: event_ts
+        description: Время совершения операции.
+        data_tests: [not_null]
+      - name: updated_at
+        description: Время последнего изменения статуса в источнике.
+        data_tests: [not_null]
+      - name: source_batch_id
+        description: Пакет, из которого пришла текущая версия строки.
+      - name: first_batch_id
+        description: Пакет, в котором операция появилась впервые (не меняется при обновлениях статуса).
+        data_tests: [not_null]
+      - name: is_late_arrival
+        description: Опоздавшая запись — операция впервые пришла в пакете позже дня события.
+
+  - name: ods_clients_current
+    description: Актуальные версии клиентов (одна строка на client_id) из SCD2-истории.
+    columns:
+      - name: client_id
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - accepted_values:
+              values: ['mass', 'premium', 'business']

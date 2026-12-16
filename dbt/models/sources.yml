@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: stg
+    description: Сырой слой. Строки CSV как есть (text) + batch_id, source_file, loaded_at.
+    schema: stg
+    tables:
+      - name: transactions_raw
+        description: События карточных операций по пакетам. Одна операция может прийти несколько раз (смена статуса, дубли).
+      - name: clients_raw
+        description: Изменения справочника клиентов по пакетам.
+  - name: meta
+    description: Технический слой пайплайна.
+    schema: meta
+    tables:
+      - name: load_log
+        description: Журнал загрузок. Строки layer='ods' пишет последняя задача DAG — пакет обработан полностью.

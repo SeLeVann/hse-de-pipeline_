@@ -1,0 +1,12 @@
+version: 2
+
+snapshots:
+  - name: clients_scd2
+    description: >
+      SCD2-история клиентов. Бизнес-ключ client_id; версия действует в
+      [dbt_valid_from, dbt_valid_to); актуальная версия — dbt_valid_to is null.
+    columns:
+      - name: client_id
+        data_tests: [not_null]
+      - name: dbt_scd_id
+        data_tests: [unique, not_null]

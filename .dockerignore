@@ -1,0 +1,6 @@
+.env
+.git
+evidence
+dbt/target
+dbt/logs
+__pycache__

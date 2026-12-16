@@ -1,0 +1,4 @@
+# Окружение /opt/dbt-venv в образе Airflow (скрипты пайплайна + dbt)
+dbt-core==1.9.8
+dbt-postgres==1.9.1
+psycopg2-binary==2.9.10

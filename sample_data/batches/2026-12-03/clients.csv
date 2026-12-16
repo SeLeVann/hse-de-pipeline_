@@ -1,0 +1,21 @@
+client_id,segment,city,tariff,status,updated_at
+C00166,mass,Monterrey,plus,blocked,2026-12-03 06:28:32
+C00102,mass,Mérida,plus,blocked,2026-12-03 12:30:32
+C00085,mass,Querétaro,max,active,2026-12-03 22:17:59
+C00072,mass,Mérida,plus,blocked,2026-12-03 22:46:16
+C00054,mass,Mérida,plus,active,2026-12-03 12:31:35
+C00182,mass,Querétaro,max,active,2026-12-03 17:29:47
+C00127,mass,Querétaro,max,active,2026-12-03 11:44:05
+C00076,mass,Mérida,plus,blocked,2026-12-03 09:19:58
+C00194,mass,Guadalajara,basic,blocked,2026-12-03 12:35:46
+C00045,premium,Guadalajara,plus,active,2026-12-03 17:00:35
+C00051,premium,Querétaro,plus,active,2026-12-03 15:24:33
+C00052,premium,Puebla,plus,active,2026-12-03 07:17:30
+C00108,mass,Monterrey,max,active,2026-12-03 11:31:58
+C00172,mass,Mérida,basic,blocked,2026-12-03 07:13:11
+C00138,mass,Puebla,max,active,2026-12-03 17:01:24
+C00206,premium,Guadalajara,basic,active,2026-12-03 22:25:26
+C00207,mass,Guadalajara,basic,active,2026-12-03 11:11:36
+C00208,mass,Monterrey,basic,active,2026-12-03 06:26:46
+C00209,mass,Querétaro,basic,active,2026-12-03 19:18:10
+C00210,business,Monterrey,basic,active,2026-12-03 10:49:22

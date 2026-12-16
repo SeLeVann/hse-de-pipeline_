@@ -1,0 +1,49 @@
+# DAG bank_pipeline: задачи и зависимости
+
+ensure_schema            -> load_stg_clients, load_stg_transactions
+load_stg_clients         -> dq_stg
+load_stg_transactions    -> dq_stg
+dq_stg                   -> dbt_snapshot_clients
+dbt_snapshot_clients     -> dbt_run_ods
+dbt_run_ods              -> dbt_test
+dbt_test                 -> log_layer_counts
+log_layer_counts         -> (конец)
+
+# Запуски и статусы задач (из метаданных Airflow)
+
+manual__2026-12-01T00:00:00+00:00  logical_date=2026-12-01  state=success
+    ensure_schema            success
+    load_stg_clients         success
+    load_stg_transactions    success
+    dq_stg                   success
+    dbt_snapshot_clients     success
+    dbt_run_ods              success
+    dbt_test                 success
+    log_layer_counts         success
+manual__2026-12-02T00:00:00+00:00  logical_date=2026-12-02  state=success
+    ensure_schema            success
+    load_stg_clients         success
+    load_stg_transactions    success
+    dq_stg                   success
+    dbt_snapshot_clients     success
+    dbt_run_ods              success
+    dbt_test                 success
+    log_layer_counts         success
+manual__2026-12-03T00:00:00+00:00  logical_date=2026-12-03  state=success
+    ensure_schema            success
+    load_stg_clients         success
+    load_stg_transactions    success
+    dq_stg                   success
+    dbt_snapshot_clients     success
+    dbt_run_ods              success
+    dbt_test                 success
+    log_layer_counts         success
+manual__2026-12-04T00:00:00+00:00  logical_date=2026-12-04  state=failed
+    ensure_schema            success
+    load_stg_clients         success
+    load_stg_transactions    success
+    dq_stg                   failed
+    dbt_snapshot_clients     upstream_failed
+    dbt_run_ods              upstream_failed
+    dbt_test                 upstream_failed
+    log_layer_counts         upstream_failed
