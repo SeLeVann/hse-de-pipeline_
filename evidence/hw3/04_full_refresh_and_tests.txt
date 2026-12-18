@@ -1,0 +1,32 @@
+# Полная пересборка витрины vs цепочка инкрементов
+
+## После цепочки инкрементальных запусков (12-01..14 + повтор 12-10)
+object              rows  txn_cnt  settled_mxn  active  md5
+dm.dm_segment_day     42     8482   2364652.53    2756  643ef959746266d5518373ad8c6e0c03
+dm.dm_client_day    2765     8482   2364652.53    2756  fd861c69a4f12fedf733e328f8ad1181
+
+## dbt run --full-refresh --select dm --vars '{batch_id: 2026-12-14}'
+1 of 2 OK created sql incremental model dm.dm_client_day ....................... [SELECT 2765 in 0.09s]
+2 of 2 OK created sql incremental model dm.dm_segment_day ...................... [SELECT 42 in 0.01s]
+Done. PASS=2 WARN=0 ERROR=0 SKIP=0 TOTAL=2
+
+## После полной пересборки
+object              rows  txn_cnt  settled_mxn  active  md5
+dm.dm_segment_day     42     8482   2364652.53    2756  643ef959746266d5518373ad8c6e0c03
+dm.dm_client_day    2765     8482   2364652.53    2756  fd861c69a4f12fedf733e328f8ad1181
+
+## dbt test --select dm
+2 of 13 PASS accepted_values_dm_segment_day_segment__mass__premium__business [PASS in 0.01s]
+1 of 13 PASS accepted_values_dm_client_day_segment__mass__premium__business [PASS in 0.02s]
+3 of 13 PASS assert_dm_client_day_key_unique [PASS in 0.01s]
+4 of 13 PASS assert_dm_reconciles_with_ods [PASS in 0.01s]
+5 of 13 PASS assert_dm_segment_day_key_unique [PASS in 0.01s]
+6 of 13 PASS assert_dm_segment_matches_client_day [PASS in 0.01s]
+7 of 13 PASS not_null_dm_client_day_client_id [PASS in 0.01s]
+8 of 13 PASS not_null_dm_client_day_event_date [PASS in 0.01s]
+9 of 13 PASS not_null_dm_client_day_segment [PASS in 0.01s]
+10 of 13 PASS not_null_dm_segment_day_event_date [PASS in 0.01s]
+11 of 13 PASS not_null_dm_segment_day_segment [PASS in 0.01s]
+12 of 13 PASS not_null_dm_segment_day_settled_amount_mxn [PASS in 0.01s]
+13 of 13 PASS not_null_dm_segment_day_txn_cnt [PASS in 0.01s]
+Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13

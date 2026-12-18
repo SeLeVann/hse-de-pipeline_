@@ -1,0 +1,31 @@
+# Запуски DAG bank_pipeline (ДЗ-3): статусы задач из метаданных Airflow
+
+## Задачи и зависимости
+
+ensure_schema            -> load_stg_clients, load_stg_transactions
+load_stg_clients         -> dq_stg
+load_stg_transactions    -> dq_stg
+dq_stg                   -> dbt_snapshot_clients
+dbt_snapshot_clients     -> dbt_run_ods
+dbt_run_ods              -> dbt_test
+dbt_test                 -> dbt_run_dm
+dbt_run_dm               -> dbt_test_dm
+dbt_test_dm              -> log_layer_counts
+log_layer_counts         -> (конец)
+
+## Запуски
+
+2026-12-01  success  все 10 задач success
+2026-12-02  success  все 10 задач success
+2026-12-03  success  все 10 задач success
+2026-12-04  failed   не success: {'dq_stg': 'failed', 'dbt_snapshot_clients': 'upstream_failed', 'dbt_run_ods': 'upstream_failed', 'dbt_test': 'upstream_failed', 'dbt_run_dm': 'upstream_failed', 'dbt_test_dm': 'upstream_failed', 'log_layer_counts': 'upstream_failed'}
+2026-12-05  success  все 10 задач success
+2026-12-06  success  все 10 задач success
+2026-12-07  success  все 10 задач success
+2026-12-08  success  все 10 задач success
+2026-12-09  success  все 10 задач success
+2026-12-10  success  все 10 задач success
+2026-12-11  success  все 10 задач success
+2026-12-12  success  все 10 задач success
+2026-12-13  success  все 10 задач success
+2026-12-14  success  все 10 задач success

@@ -1,0 +1,78 @@
+# Витрина как сохранённый объект PostgreSQL (схема dm)
+
+## Объекты витрины
+ table_schema |   table_name   | table_type 
+--------------+----------------+------------
+ dm           | dm_client_day  | BASE TABLE
+ dm           | dm_segment_day | BASE TABLE
+(2 rows)
+
+## Структура dm.dm_segment_day
+      column_name      |        data_type         
+-----------------------+--------------------------
+ event_date            | date
+ segment               | text
+ txn_cnt               | numeric
+ settled_cnt           | numeric
+ settled_amount_mxn    | numeric
+ authorized_cnt        | numeric
+ authorized_amount_mxn | numeric
+ reversed_cnt          | numeric
+ reversed_amount_mxn   | numeric
+ active_clients        | bigint
+ avg_check_mxn         | numeric
+ reversed_share        | numeric
+ dm_loaded_at          | timestamp with time zone
+(13 rows)
+
+## Ключ (event_date, segment) уникален, обязательные поля заполнены
+ rows | distinct_keys | null_keys |    min     |    max     
+------+---------------+-----------+------------+------------
+   42 |            42 |         0 | 2026-12-01 | 2026-12-14
+(1 row)
+
+## Строки витрины за 2026-12-12..14
+ event_date | segment  | txn_cnt | settled_cnt | settled_amount_mxn | authorized_cnt | reversed_cnt | active_clients | avg_check_mxn | reversed_share 
+------------+----------+---------+-------------+--------------------+----------------+--------------+----------------+---------------+----------------
+ 2026-12-12 | business |     126 |          94 |           32934.87 |             29 |            3 |             44 |        350.37 |         0.0238
+ 2026-12-12 | mass     |     355 |         255 |          109770.00 |             93 |            7 |            117 |        430.47 |         0.0197
+ 2026-12-12 | premium  |     135 |          96 |           44810.26 |             37 |            2 |             46 |        466.77 |         0.0148
+ 2026-12-13 | business |     126 |          82 |           26287.82 |             40 |            4 |             43 |        320.58 |         0.0317
+ 2026-12-13 | mass     |     316 |         212 |           86011.04 |            104 |            0 |            113 |        405.71 |         0.0000
+ 2026-12-13 | premium  |     118 |          70 |           28563.34 |             44 |            4 |             46 |        408.05 |         0.0339
+ 2026-12-14 | business |     151 |          89 |           27709.23 |             62 |            0 |             50 |        311.34 |         0.0000
+ 2026-12-14 | mass     |     318 |         193 |           86778.43 |            125 |            0 |            108 |        449.63 |         0.0000
+ 2026-12-14 | premium  |     153 |          87 |           33160.63 |             66 |            0 |             52 |        381.16 |         0.0000
+(9 rows)
+
+## Детальный слой dm.dm_client_day: ключ (event_date, client_id)
+ rows | distinct_keys | clients 
+------+---------------+---------
+ 2765 |          2765 |     265
+(1 row)
+
+## Пример SCD2 в витрине: клиент C00015 был mass, 2026-12-02 стал premium, 2026-12-08 снова mass. Каждый день относится к сегменту на конец дня
+ client_id | segment |   dbt_valid_from    |    dbt_valid_to     
+-----------+---------+---------------------+---------------------
+ C00015    | mass    | 2026-12-01 00:00:00 | 2026-12-02 21:19:48
+ C00015    | premium | 2026-12-02 21:19:48 | 2026-12-08 15:35:09
+ C00015    | mass    | 2026-12-08 15:35:09 | 
+(3 rows)
+
+ event_date | client_id | segment | txn_cnt | settled_amount_mxn | is_active 
+------------+-----------+---------+---------+--------------------+-----------
+ 2026-12-02 | C00015    | premium |       7 |            1632.54 | t
+ 2026-12-03 | C00015    | premium |       2 |             433.33 | t
+ 2026-12-04 | C00015    | premium |       2 |            1339.46 | t
+ 2026-12-05 | C00015    | premium |       4 |            1797.80 | t
+ 2026-12-06 | C00015    | premium |       7 |             883.09 | t
+ 2026-12-07 | C00015    | premium |       3 |             317.44 | t
+ 2026-12-08 | C00015    | mass    |       1 |                  0 | t
+ 2026-12-09 | C00015    | mass    |       3 |            1551.16 | t
+ 2026-12-10 | C00015    | mass    |       5 |            1917.18 | t
+ 2026-12-11 | C00015    | mass    |       2 |             805.44 | t
+ 2026-12-12 | C00015    | mass    |       2 |             405.96 | t
+ 2026-12-13 | C00015    | mass    |       4 |            1785.88 | t
+ 2026-12-14 | C00015    | mass    |       2 |                  0 | t
+(13 rows)
+

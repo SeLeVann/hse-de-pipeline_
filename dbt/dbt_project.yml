@@ -16,3 +16,5 @@ models:
   bank_dwh:
     ods:
       +schema: ods
+    dm:
+      +schema: dm

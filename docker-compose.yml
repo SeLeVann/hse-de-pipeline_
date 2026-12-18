@@ -107,6 +107,27 @@ services:
       start_period: 60s
       retries: 25
 
+  # ДЗ3: дашборд по витрине dm (Streamlit), http://localhost:${DASHBOARD_PORT:-18501}
+  dashboard:
+    image: python:3.11-slim
+    working_dir: /app
+    command: >
+      sh -c "pip install --no-cache-dir -q -r dashboard/requirements.txt &&
+             streamlit run dashboard/app.py --server.port 8501 --server.address 0.0.0.0
+             --server.headless true --browser.gatherUsageStats false --theme.base light"
+    environment:
+      POSTGRES_HOST: dwh
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    volumes:
+      - ./dashboard:/app/dashboard:ro
+    ports: ["127.0.0.1:${DASHBOARD_PORT:-18501}:8501"]
+    depends_on:
+      dwh:
+        condition: service_healthy
+
 volumes:
   dwh_data:
   airflow_metadata:

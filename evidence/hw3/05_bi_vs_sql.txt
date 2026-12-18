@@ -1,0 +1,21 @@
+# Сверка дашборда с SQL при одинаковых фильтрах (python scripts/bi_reconcile.py)
+
+## все сегменты, 2026-12-01..14 (dashboard_all.png)
+
+показатель        дашборд (витрина)     SQL по ODS  совпадает
+turnover_mxn             2364652.53     2364652.53  да
+txn_cnt                        8482           8482  да
+active_clients                  265            265  да
+avg_check_mxn                391.69         391.69  да
+reversed_pct                   1.85           1.85  да
+
+## сегмент premium, 2026-12-05..14 (dashboard_filter_premium.png)
+
+показатель        дашборд (витрина)     SQL по ODS  совпадает
+turnover_mxn              383328.66      383328.66  да
+txn_cnt                        1390           1390  да
+active_clients                   71             71  да
+avg_check_mxn                392.35         392.35  да
+reversed_pct                   1.80           1.80  да
+
+ИТОГ: все показатели совпадают

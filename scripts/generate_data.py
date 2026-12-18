@@ -10,8 +10,17 @@ sample_data/batches/<YYYY-MM-DD>/ с двумя файлами:
                      опоздавшие операции прошлых дней и несколько точных дублей строк.
 
 Запуск:
-    python generate_data.py                 # три нормальных пакета 2026-12-01..03
+    python generate_data.py                 # три нормальных пакета 2026-12-01..03 (ДЗ2)
+    python generate_data.py --days 14       # пакеты 2026-12-01..14 для витрины (ДЗ3)
     python generate_data.py --bad 2026-12-04  # пакет с намеренными нарушениями
+
+Первые пакеты не зависят от --days: генератор детерминирован, и --days 14
+перезаписывает 2026-12-01..03 теми же байтами.
+
+День 2026-12-04 занят «плохим» пакетом (он отклоняется проверками качества).
+Нормальные данные этого дня генератор не пишет в отдельную папку, а добавляет
+в следующий пакет 2026-12-05 — как будто источник переотправил их вместе со
+следующей поставкой. В ODS они придут опоздавшими (is_late_arrival).
 """
 import argparse
 import csv
@@ -23,6 +32,8 @@ ROOT = Path(__file__).resolve().parent.parent / "sample_data" / "batches"
 SEED = 2026
 START = date(2026, 12, 1)
 N_BATCHES = 3
+# Дни, чьи нормальные данные уходят в следующий пакет (папка занята плохим пакетом)
+CARRY_OVER = {date(2026, 12, 4)}
 CITIES = ["CDMX", "Guadalajara", "Monterrey", "Puebla", "Mérida", "Querétaro"]
 SEGMENTS = ["mass", "premium", "business"]
 TARIFFS = ["basic", "plus", "max"]
@@ -45,13 +56,14 @@ def write(path: Path, cols, rows) -> None:
         w.writerows(rows)
 
 
-def generate() -> None:
+def generate(n_batches: int = N_BATCHES) -> None:
     rnd = random.Random(SEED)
     clients = {}      # client_id -> текущая версия
     open_txns = []    # операции в статусе authorized, которые могут обновиться
     txn_seq = 0
+    carried_clients, carried_txns = [], []   # данные дня из CARRY_OVER
 
-    for b in range(N_BATCHES):
+    for b in range(n_batches):
         day = START + timedelta(days=b)
         client_rows, txn_rows = [], []
 
@@ -79,7 +91,11 @@ def generate() -> None:
                 client_rows.append(dict(c))
 
         active = [cid for cid, c in clients.items() if c["status"] == "active"]
-        prev_open = list(open_txns)  # обновлять будем только операции прошлых пакетов
+        # Обновлять будем только операции прошлых пакетов и не старше 2 дней (окно клиринга).
+        # Операция, не проведённая за 2 дня, так и остаётся authorized.
+        # Для первых трёх пакетов окно покрывает все прошлые дни -> их содержимое не меняется.
+        window_from = (day - timedelta(days=2)).isoformat()
+        prev_open = [t for t in open_txns if t["event_ts"][:10] >= window_from]
 
         # --- новые операции дня
         for _ in range(rnd.randint(550, 650)):
@@ -116,6 +132,16 @@ def generate() -> None:
         txn_rows += [dict(r) for r in rnd.sample(txn_rows, 5)]
         rnd.shuffle(txn_rows)
 
+        if day in CARRY_OVER:
+            carried_clients, carried_txns = client_rows, txn_rows
+            print(f"{day}: данные дня перенесены в следующий пакет")
+            continue
+        if carried_txns:
+            client_rows = carried_clients + client_rows
+            txn_rows = carried_txns + txn_rows
+            rnd.shuffle(txn_rows)
+            carried_clients, carried_txns = [], []
+
         write(ROOT / day.isoformat() / "clients.csv", CLIENT_COLS, client_rows)
         write(ROOT / day.isoformat() / "transactions.csv", TXN_COLS, txn_rows)
         print(f"{day}: clients={len(client_rows)} transactions={len(txn_rows)}")
@@ -141,5 +167,6 @@ def generate_bad(day: str) -> None:
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("--bad", metavar="YYYY-MM-DD", help="создать только пакет с нарушениями")
+    p.add_argument("--days", type=int, default=N_BATCHES, help="сколько дней генерировать (по умолчанию 3)")
     a = p.parse_args()
-    generate_bad(a.bad) if a.bad else generate()
+    generate_bad(a.bad) if a.bad else generate(a.days)

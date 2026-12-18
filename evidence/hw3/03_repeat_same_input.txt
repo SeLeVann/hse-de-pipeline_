@@ -1,0 +1,19 @@
+# Повтор пакета 2026-12-10 на том же входе (после загрузки 2026-12-01..14)
+
+## До повтора
+object              rows  txn_cnt  settled_mxn  active  md5
+dm.dm_segment_day     42     8482   2364652.53    2756  643ef959746266d5518373ad8c6e0c03
+dm.dm_client_day    2765     8482   2364652.53    2756  fd861c69a4f12fedf733e328f8ad1181
+
+## Повтор: airflow dags test bank_pipeline 2026-12-10 (лог: logs/15_repeat_batch_2026-12-10.log)
+exit=0
+stg.clients_raw: batch 2026-12-10: удалено прежних строк 20, загружено 20
+stg.transactions_raw: batch 2026-12-10: удалено прежних строк 724, загружено 724
+1 of 2 OK created sql incremental model dm.dm_client_day ....................... [INSERT 0 593 in 0.06s]
+2 of 2 OK created sql incremental model dm.dm_segment_day ...................... [INSERT 0 9 in 0.02s]
+Done. PASS=13 WARN=0 ERROR=0 SKIP=0 TOTAL=13
+
+## После повтора
+object              rows  txn_cnt  settled_mxn  active  md5
+dm.dm_segment_day     42     8482   2364652.53    2756  643ef959746266d5518373ad8c6e0c03
+dm.dm_client_day    2765     8482   2364652.53    2756  fd861c69a4f12fedf733e328f8ad1181

@@ -10,6 +10,9 @@ QUERIES = [
     ("ods", "ods.ods_transactions.distinct_txn_id", "select count(distinct txn_id) from ods.ods_transactions"),
     ("ods", "ods.clients_scd2", "select count(*) from ods.clients_scd2"),
     ("ods", "ods.ods_clients_current", "select count(*) from ods.ods_clients_current"),
+    ("dm", "dm.dm_client_day", "select count(*) from dm.dm_client_day"),
+    ("dm", "dm.dm_segment_day", "select count(*) from dm.dm_segment_day"),
+    ("dm", "dm.dm_segment_day.settled_amount_mxn", "select coalesce(round(sum(settled_amount_mxn)), 0) from dm.dm_segment_day"),
 ]
 
 

@@ -1,0 +1,59 @@
+version: 2
+
+models:
+  - name: dm_client_day
+    description: >
+      Детальный слой витрины: клиент × день операции. Сегмент — версия клиента
+      из SCD2 на конец дня. Инкремент по дням (delete+insert по event_date).
+    columns:
+      - name: event_date
+        description: День совершения операции (event_ts::date).
+        data_tests: [not_null]
+      - name: client_id
+        description: Клиент.
+        data_tests: [not_null]
+      - name: segment
+        description: Сегмент клиента на конец дня (point-in-time из SCD2).
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['mass', 'premium', 'business']
+      - name: txn_cnt
+        description: Все операции клиента за день, шт.
+      - name: settled_amount_mxn
+        description: Сумма проведённых операций, MXN.
+      - name: is_active
+        description: Была хотя бы одна неотменённая операция.
+
+  - name: dm_segment_day
+    description: >
+      Витрина дашборда: день × сегмент. Аддитивные показатели в шт и MXN,
+      active_clients — уникальные активные клиенты за день.
+    columns:
+      - name: event_date
+        description: День совершения операции.
+        data_tests: [not_null]
+      - name: segment
+        description: Сегмент клиента на конец дня.
+        data_tests:
+          - not_null
+          - accepted_values:
+              values: ['mass', 'premium', 'business']
+      - name: txn_cnt
+        description: Операции во всех статусах, шт.
+        data_tests: [not_null]
+      - name: settled_cnt
+        description: Проведённые операции (status = settled), шт.
+      - name: settled_amount_mxn
+        description: Оборот — сумма проведённых операций, MXN.
+        data_tests: [not_null]
+      - name: authorized_cnt
+        description: Операции в обработке (status = authorized), шт.
+      - name: reversed_cnt
+        description: Отменённые операции (status = reversed), шт.
+      - name: active_clients
+        description: Клиенты хотя бы с одной неотменённой операцией за день.
+      - name: avg_check_mxn
+        description: Средний чек проведённой операции за день, MXN = settled_amount_mxn / settled_cnt.
+      - name: reversed_share
+        description: Доля отмен = reversed_cnt / txn_cnt.

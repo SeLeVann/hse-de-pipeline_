@@ -1,4 +1,4 @@
-"""ДЗ2: пакетная загрузка операций цифрового банка  CSV -> STG -> ODS (+ SCD2 клиентов).
+"""ДЗ2–ДЗ3: пакетная загрузка операций цифрового банка  CSV -> STG -> ODS (+ SCD2) -> витрина DM.
 
 Один DagRun = один пакет. batch_id берётся из параметра запуска
 (Trigger DAG w/ config: {"batch_id": "2026-12-02"}), а если он пуст — из logical
@@ -14,6 +14,8 @@ batch_id = ds, а max_active_runs=1 сохранял бы порядок при�
         -> dbt_snapshot_clients   (SCD2)
         -> dbt_run_ods            (инкремент ODS)
         -> dbt_test               (тесты ODS и SCD2)
+        -> dbt_run_dm             (ДЗ3: витрина dm_client_day, dm_segment_day — инкремент по дням)
+        -> dbt_test_dm            (ДЗ3: ключи витрины, сверка с ODS и с деталями)
         -> log_layer_counts       (размеры слоёв в meta.load_log)
 """
 import os
@@ -31,7 +33,7 @@ DBT_ARGS = f'--project-dir "{HOME}/dbt" --profiles-dir "{HOME}/dbt"'
 
 with DAG(
     dag_id="bank_pipeline",
-    description="CSV пакеты -> STG -> ODS, SCD2 клиентов, проверки качества",
+    description="CSV пакеты -> STG -> ODS, SCD2 клиентов -> витрина DM, проверки качества",
     start_date=pendulum.datetime(2026, 12, 1, tz="UTC"),
     schedule=None,
     catchup=False,
@@ -40,7 +42,7 @@ with DAG(
                   "execution_timeout": timedelta(minutes=15)},
     params={"batch_id": Param(None, type=["null", "string"],
                               description="YYYY-MM-DD; пусто = logical date")},
-    tags=["hse", "de", "hw2", "dbt", "scd2"],
+    tags=["hse", "de", "hw2", "hw3", "dbt", "scd2"],
     doc_md=__doc__,
 ) as dag:
     env = {
@@ -68,10 +70,16 @@ with DAG(
     vars_arg = "--vars \"{batch_id: '$BATCH_ID'}\""
     dbt_snapshot = bash("dbt_snapshot_clients", f'"{DBT}" snapshot {DBT_ARGS} {vars_arg}')
     dbt_run = bash("dbt_run_ods", f'"{DBT}" run --select ods {DBT_ARGS} {vars_arg}')
-    dbt_test = bash("dbt_test", f'"{DBT}" test {DBT_ARGS} {vars_arg}', retries=0)
+    # cautious: только тесты, все родители которых выбраны (сверки с витриной — в dbt_test_dm)
+    dbt_test = bash("dbt_test",
+                    f'"{DBT}" test --select ods clients_scd2 --indirect-selection cautious {DBT_ARGS} {vars_arg}',
+                    retries=0)
+    dbt_run_dm = bash("dbt_run_dm", f'"{DBT}" run --select dm {DBT_ARGS} {vars_arg}')
+    dbt_test_dm = bash("dbt_test_dm", f'"{DBT}" test --select dm {DBT_ARGS} {vars_arg}', retries=0)
 
     log_counts = bash(
         "log_layer_counts",
         f'"{PY}" "{HOME}/scripts/log_layer_counts.py" "$BATCH_ID" --run-id "$RUN_ID"')
 
-    ensure_schema >> [load_clients, load_txns] >> dq_stg >> dbt_snapshot >> dbt_run >> dbt_test >> log_counts
+    ensure_schema >> [load_clients, load_txns] >> dq_stg >> dbt_snapshot >> dbt_run >> dbt_test
+    dbt_test >> dbt_run_dm >> dbt_test_dm >> log_counts
